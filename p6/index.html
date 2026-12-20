@@ -93,6 +93,32 @@ table.qa th{color:var(--mute);font-weight:normal}
 .keys{font-size:13px;color:var(--mute);margin-top:8px}
 .tools{display:flex;gap:10px;justify-content:center;margin:20px 0}
 .foot{text-align:center;color:var(--mute);font-size:13px;margin-top:20px}
+/* 全班統計 */
+.fbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.fbar select{font:inherit;font-size:16px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi div{background:var(--bg);border-radius:12px;padding:12px 16px}
+.kpi span{display:block;color:var(--mute);font-size:14px}
+.kpi b{font-size:32px;color:var(--navy);line-height:1.2}
+.kpi b small{font-size:15px;color:var(--mute);font-weight:normal}
+.dist{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:6px 0 4px}
+.dist i{display:grid;place-items:center;color:#fff;font-style:normal;font-size:14px;font-weight:bold;min-width:0}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.krow{display:grid;grid-template-columns:minmax(0,190px) 1fr 92px;gap:12px;align-items:center;margin:7px 0;font-size:16px}
+.krow .pct small{color:var(--mute);font-weight:normal;font-size:13px}
+.cath{font-weight:bold;color:var(--navy);margin:14px 0 2px;font-size:17px}
+table.st{width:100%;border-collapse:collapse;font-size:15px}
+table.st th,table.st td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+table.st th{color:var(--mute);font-weight:normal;font-size:14px;white-space:nowrap}
+table.st td{white-space:nowrap}table.st td.w{white-space:normal;min-width:120px}
+table.st tr.cl{cursor:pointer}table.st tr.cl:hover td{background:#F5F8FF}
+table.st .n{text-align:right;font-variant-numeric:tabular-nums}
+.del{border:0;background:none;color:var(--mute);font-size:14px;padding:2px 6px}.del:hover{color:var(--bad)}
+.hq{font-size:15px;border-top:1px dashed var(--line);padding:10px 0;break-inside:avoid}
+.hq img{zoom:1.1;vertical-align:middle}
+.hq .k{color:var(--orange);font-weight:bold;font-size:13px}
+.empty{color:var(--mute);text-align:center;padding:30px 0}
 @media print{
   body{background:#fff;font-size:15px}
   .noprint,header.top{display:none!important}
@@ -101,7 +127,7 @@ table.qa th{color:var(--mute);font-weight:normal}
   @page{size:A4;margin:14mm}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-@media (max-width:640px){.info{grid-template-columns:1fr 1fr}.scores{flex-direction:column}.row{grid-template-columns:72px 1fr 56px}.adv{margin-left:0}}
+@media (max-width:640px){.krow{grid-template-columns:110px 1fr 76px;font-size:14px}table.st{font-size:13px}.info{grid-template-columns:1fr 1fr}.scores{flex-direction:column}.row{grid-template-columns:72px 1fr 56px}.adv{margin-left:0}}
 </style>
 </head>
 <body>
@@ -121,7 +147,11 @@ table.qa th{color:var(--mute);font-weight:normal}
     <div class="subjs" id="subjs"></div>
     <div style="margin-top:24px" class="center"><button class="big" id="btn-start">開始檢測</button></div>
   </div>
-  <div class="card hist" id="hist-card"><h2>檢測紀錄</h2><div id="hist" style="display:block;border:0;cursor:auto"></div></div>
+  <div class="card hist" id="hist-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px"><h2 style="margin:0">檢測紀錄</h2>
+      <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="big" style="font-size:17px;padding:8px 18px" id="btn-stats">📊 全班統計</button><button class="ghost" style="font-size:15px;padding:6px 14px" id="btn-export">匯出紀錄</button><button class="ghost" style="font-size:15px;padding:6px 14px" id="btn-import">匯入紀錄</button><input type="file" id="in-import" accept=".json,application/json" class="hide" multiple></span></div>
+    <div style="font-size:14px;color:var(--mute)">紀錄存在這台平板上。用多台平板施測時，在每台按「匯出紀錄」，再到同一台按「匯入紀錄」合併，就能看全班統計。</div>
+    <div id="hist" style="display:block;border:0;cursor:auto"></div></div>
 </div>
 
 <!-- 2. 科目開始 -->
@@ -150,6 +180,13 @@ table.qa th{color:var(--mute);font-weight:normal}
   <div class="card"><div style="font-size:15px;color:var(--mute)">題目總覽（點數字可以跳題）</div><div class="dots" id="dots"></div></div>
 </div>
 
+<!-- 5. 全班統計 -->
+<div class="hide" id="v-stats">
+  <div class="tools noprint"><button class="big" onclick="print()">列印／存成 PDF</button><button class="ghost" onclick="home()">回首頁</button></div>
+  <div class="rp" id="st"></div>
+  <div class="tools noprint"><button class="ghost" onclick="home()">回首頁</button></div>
+</div>
+
 <!-- 4. 報告 -->
 <div class="hide" id="v-report">
   <div class="tools noprint"><button class="big" onclick="print()">列印／存成 PDF</button><button class="ghost" onclick="home()">回首頁</button></div>
@@ -168,7 +205,7 @@ const LET = ['A','B','C','D'];
 let S = null;   // 目前檢測
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function show(v){['v-setup','v-intro','v-test','v-report'].forEach(x=>$(x).classList.toggle('hide',x!==v));scrollTo(0,0)}
+function show(v){['v-setup','v-intro','v-test','v-report','v-stats'].forEach(x=>$(x).classList.toggle('hide',x!==v));scrollTo(0,0)}
 function fmtT(s){s=Math.round(s);return Math.floor(s/60)+' 分 '+String(s%60).padStart(2,'0')+' 秒'}
 function today(){const d=new Date();return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()}
 
@@ -195,11 +232,11 @@ function renderSubjs(){
   document.querySelectorAll('.subj').forEach(b=>b.onclick=()=>{const k=b.dataset.k;chosen.has(k)?chosen.delete(k):chosen.add(k);renderSubjs()});
 }
 function loadHist(){try{return JSON.parse(localStorage.getItem('xf_p6')||'[]')}catch(e){return []}}
-function saveHist(r){const h=loadHist().filter(x=>x.key!==r.key);h.unshift(r);localStorage.setItem('xf_p6',JSON.stringify(h.slice(0,200)))}
+function saveHist(r){const h=loadHist().filter(x=>x.key!==r.key);h.unshift(r);localStorage.setItem('xf_p6',JSON.stringify(h.slice(0,2000)))}
 function renderHist(){
   const h = loadHist();
-  $('hist-card').classList.toggle('hide',!h.length);
-  $('hist').innerHTML = h.map((r,i)=>`<div data-i="${i}" style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer"><span>${esc(r.name)}　<small style="color:var(--mute)">${esc(r.cls)}</small></span><span>${r.date}　${Object.keys(r.res).map(k=>CFG[k].name+' '+score(r.res[k],k)).join('、')}　›</span></div>`).join('');
+  $('btn-stats').disabled=!h.length; $('btn-export').disabled=!h.length;
+  $('hist').innerHTML = (h.length?'':'<div class="empty" style="display:block;border:0;cursor:auto;padding:16px 0">還沒有檢測紀錄</div>')+h.map((r,i)=>`<div data-i="${i}" style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer"><span>${esc(r.name)}　<small style="color:var(--mute)">${esc(r.cls)}</small></span><span>${r.date}　${Object.keys(r.res).map(k=>CFG[k].name+' '+score(r.res[k],k)).join('、')}　›</span></div>`).join('');
   document.querySelectorAll('#hist [data-i]').forEach(d=>d.onclick=()=>report(loadHist()[+d.dataset.i]));
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -313,9 +350,116 @@ function report(rec){
   $('rp').innerHTML=h; show('v-report');
 }
 
+// ---------- 匯出／匯入 ----------
+$('btn-export').onclick=()=>{
+  const h=loadHist(); if(!h.length)return;
+  const d=new Date(), tag=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'xf_p6',v:1,recs:h})],{type:'application/json'}));
+  a.download=`p6_records_${tag}_${h.length}.json`; document.body.appendChild(a); a.click(); a.remove();
+};
+$('btn-import').onclick=()=>$('in-import').click();
+$('in-import').onchange=async e=>{
+  const files=[...e.target.files]; e.target.value=''; if(!files.length)return;
+  const h=loadHist(), have=new Set(h.map(r=>r.key)); let add=0, bad=0;
+  for(const f of files){
+    try{
+      const j=JSON.parse(await f.text()), recs=Array.isArray(j)?j:j.recs;
+      recs.forEach(r=>{
+        const ok=r&&r.key&&r.name&&r.res&&Object.keys(r.res).every(k=>POOL[k]&&Array.isArray(r.res[k].q));
+        if(!ok){bad++;return}
+        if(!have.has(r.key)){have.add(r.key);h.push(r);add++}
+      });
+    }catch(err){bad++}
+  }
+  h.sort((a,b)=>b.key-a.key);
+  localStorage.setItem('xf_p6',JSON.stringify(h.slice(0,2000)));
+  renderHist();
+  alert(`匯入完成：新增 ${add} 筆` + (bad?`，${bad} 筆格式不符已略過`:'') + `。目前共 ${h.length} 筆。`);
+};
+
+// ---------- 全班統計 ----------
+const LV4=[['超前準備','#1E3A8A'],['銜接順利','#4F74D9'],['需要補強','#F59E0B'],['優先加強','#DC2626']];
+let STF={cls:'*', subj:null}, ST_RECS=null;
+$('btn-stats').onclick=()=>{ST_RECS=null;STF={cls:'*',subj:null};stats()};
+function avgOf(r){const ks=Object.keys(r.res);return Math.round(ks.reduce((s,k)=>s+score(r.res[k],k),0)/ks.length)}
+function stats(){
+  const all=ST_RECS||loadHist();
+  const clsList=[...new Set(all.map(r=>r.cls||'（未填）'))].sort();
+  const recs=all.filter(r=>STF.cls==='*'||(r.cls||'（未填）')===STF.cls);
+  const subjs=SUBJ_ALL.map(x=>x[0]).filter(k=>POOL[k]&&recs.some(r=>r.res[k]));
+  if(!STF.subj||!subjs.includes(STF.subj))STF.subj=subjs[0];
+  const k=STF.subj;
+  let h=`<div class="hd"><div><div class="s">學峰文理補習班</div><div class="t">小六能力檢測　全班統計</div></div><div style="color:var(--mute);font-size:14px">統計日期 ${today()}</div></div>
+  <div class="fbar noprint"><select id="f-cls"><option value="*">全部學校／班級（${all.length} 人次）</option>${clsList.map(c=>`<option value="${esc(c)}" ${STF.cls===c?'selected':''}>${esc(c)}（${all.filter(r=>(r.cls||'（未填）')===c).length}）</option>`).join('')}</select>
+  ${subjs.map(s=>`<button class="${s===k?'big':'ghost'}" style="font-size:17px;padding:8px 22px" data-s="${s}">${CFG[s].name}</button>`).join('')}</div>`;
+  if(STF.cls!=='*')h+=`<div style="font-size:15px;margin:-4px 0 12px"><b>範圍：</b>${esc(STF.cls)}</div>`;
+  if(!k){$('st').innerHTML=h+'<div class="empty">沒有紀錄</div>';bindStats();show('v-stats');return}
+
+  const R=recs.filter(r=>r.res[k]), P=POOL[k], sc=R.map(r=>score(r.res[k],k));
+  const mean=Math.round(sc.reduce((a,b)=>a+b,0)/sc.length), srt=sc.slice().sort((a,b)=>a-b);
+  const med=srt.length%2?srt[(srt.length-1)/2]:Math.round((srt[srt.length/2-1]+srt[srt.length/2])/2);
+  const cnt=LV4.map(([n])=>sc.filter(s=>level(s)===n).length);
+  h+=`<div class="kpi"><div><span>${CFG[k].name}檢測人數</span><b>${R.length}<small> 人</small></b></div><div><span>平均分數</span><b>${mean}<small> 分</small></b></div><div><span>中位數</span><b>${med}<small> 分</small></b></div><div><span>最高／最低</span><b>${srt[srt.length-1]}<small> ／ ${srt[0]}</small></b></div></div>
+  <div class="sec"><h3>程度分布</h3><div class="dist">${LV4.map(([n,c],i)=>cnt[i]?`<i style="background:${c};flex:${cnt[i]}">${cnt[i]}</i>`:'').join('')}</div>
+  <div class="lgd">${LV4.map(([n,c],i)=>`<span><i style="background:${c}"></i>${n}（${i==0?'85 分以上':i==1?'70–84':i==2?'50–69':'50 分以下'}）${cnt[i]} 人・${Math.round(cnt[i]/R.length*100)}%</span>`).join('')}</div></div>`;
+
+  // 單元答對率
+  const K={}, Q={};
+  R.forEach(r=>{const x=r.res[k];x.q.forEach((qi,i)=>{const q=P[qi]; if(!q)return; const ok=x.a[i]===q.ans;
+    const o=K[q.know]||(K[q.know]={n:0,ok:0,who:new Set(),cat:q.cat}); o.n++; if(ok)o.ok++; else o.who.add(r.name);
+    const z=Q[qi]||(Q[qi]={n:0,ok:0,pick:[0,0,0,0],skip:0}); z.n++; if(ok)z.ok++; else if(x.a[i]==null)z.skip++; else z.pick[x.a[i]]++;})});
+  const rate=o=>Math.round(o.ok/o.n*100);
+  const weak=Object.entries(K).filter(([,o])=>o.n>=2).sort((a,b)=>rate(a[1])-rate(b[1])).slice(0,5).filter(([,o])=>rate(o)<70);
+  h+=`<div class="sec"><h3>最需要加強的單元</h3>`;
+  h+= weak.length? weak.map(([kn,o],i)=>`<div class="krow"><b>${i+1}. ${kn}</b><div class="trk"><i class="w" style="width:${Math.max(rate(o),3)}%"></i></div><div class="pct">${rate(o)}%<small> 答對</small></div></div><div class="adv" style="margin-left:0">答錯 ${o.n-o.ok} 人次：${[...o.who].slice(0,12).map(esc).join('、')}${o.who.size>12?' 等':''}</div>`).join('')
+    : `<div style="color:var(--ok)">每個單元答對率都在 70% 以上，整體基礎穩固。</div>`;
+  h+=`</div><div class="sec"><h3>${CFG[k].name}｜各單元答對率</h3><div style="font-size:14px;color:var(--mute)">低於 70% 標橘色。每位學生抽到的題目不同，「人次」是該單元被作答的次數。</div>`;
+  CFG[k].cats.forEach(([cat,ks])=>{
+    const cs=ks.map(([kn])=>K[kn]).filter(Boolean), cn=cs.reduce((a,o)=>a+o.n,0), co=cs.reduce((a,o)=>a+o.ok,0);
+    h+=`<div class="cath">${cat}　<span style="font-weight:normal;color:var(--mute);font-size:15px">整體 ${cn?Math.round(co/cn*100):0}%</span></div>`;
+    ks.forEach(([kn])=>{const o=K[kn]; if(!o)return; const p=rate(o);
+      h+=`<div class="krow"><span>${kn}</span><div class="trk"><i class="${p<70?'w':''}" style="width:${Math.max(p,3)}%"></i></div><div class="pct">${p}%<small> ・${o.n}</small></div></div>`});
+  });
+  h+=`</div>`;
+
+  // 學生名單
+  const rows=R.map((r,i)=>({r,s:sc[i]})).sort((a,b)=>b.s-a.s);
+  const otherK=subjs.filter(s=>s!==k);
+  h+=`<div class="sec pb"><h3>學生名單（依${CFG[k].name}分數排序）</h3><table class="st"><tr><th>#</th><th>姓名</th><th>學校／班級</th><th>日期</th><th class="n">${CFG[k].name}</th>${otherK.map(s=>`<th class="n">${CFG[s].name}</th>`).join('')}<th>程度</th><th>弱項單元</th><th class="noprint"></th></tr>
+  ${rows.map(({r,s},i)=>{const x=r.res[k],wk=[...new Set(x.q.filter((qi,j)=>P[qi]&&x.a[j]!==P[qi].ans).map(qi=>P[qi].know))];
+    return `<tr class="cl" data-key="${r.key}"><td>${i+1}</td><td><b>${esc(r.name)}</b></td><td class="w">${esc(r.cls||'－')}</td><td>${r.date}</td><td class="n"><b>${s}</b></td>${otherK.map(o=>`<td class="n">${r.res[o]?score(r.res[o],o):'－'}</td>`).join('')}<td><span style="color:${LV4.find(l=>l[0]===level(s))[1]};font-weight:bold">${level(s)}</span></td><td class="w" style="font-size:13px;color:var(--mute)">${wk.slice(0,3).join('、')}${wk.length>3?'…':''}</td><td class="noprint"><button class="del" data-del="${r.key}" title="刪除這筆紀錄">✕</button></td></tr>`}).join('')}</table></div>`;
+
+  // 最多人答錯的題目
+  const hard=Object.entries(Q).filter(([,z])=>z.n>=2&&z.ok<z.n).sort((a,b)=>(a[1].ok/a[1].n)-(b[1].ok/b[1].n)||b[1].n-a[1].n).slice(0,6);
+  h+=`<div class="sec"><h3>最多人答錯的題目</h3><div style="font-size:14px;color:var(--mute)">只列出至少 2 人作答過的題目，可以拿來上課講解。</div>`;
+  h+= hard.length? hard.map(([qi,z],i)=>{const q=P[qi], mx=Math.max(...z.pick), trap=mx?z.pick.indexOf(mx):-1;
+    return `<div class="hq"><span class="k">${q.cat}・${q.know}　答對 ${z.ok}/${z.n} 人${trap>=0?`　最多人選 (${LET[trap]})：${mx} 人`:''}${z.skip?`　未作答 ${z.skip} 人`:''}</span><div>${i+1}. ${q.stem}</div><div>${q.ops.map((o,j)=>`<span style="${j===q.ans?'color:var(--ok);font-weight:bold':''}">(${LET[j]}) ${o}</span>`).join('　')}</div></div>`}).join('')
+    : `<div class="hq">目前同一題被 2 人以上作答的資料還不夠，多累積幾位學生就會出現。</div>`;
+  h+=`</div><div class="foot">學峰文理補習班｜士林　・　統計依本機檢測紀錄產生</div>`;
+  $('st').innerHTML=h; bindStats(); show('v-stats');
+}
+function bindStats(){
+  const f=$('f-cls'); if(f)f.onchange=()=>{STF.cls=f.value;stats()};
+  document.querySelectorAll('#st [data-s]').forEach(b=>b.onclick=()=>{STF.subj=b.dataset.s;stats()});
+  document.querySelectorAll('#st tr[data-key]').forEach(tr=>tr.onclick=e=>{
+    const del=e.target.closest('[data-del]'), key=+tr.dataset.key, list=ST_RECS||loadHist(), r=list.find(x=>x.key===key);
+    if(del){ if(!confirm(`刪除「${r.name}」${r.date} 的檢測紀錄？`))return;
+      if(ST_RECS)ST_RECS=ST_RECS.filter(x=>x.key!==key); else localStorage.setItem('xf_p6',JSON.stringify(loadHist().filter(x=>x.key!==key)));
+      if(!(ST_RECS||loadHist()).length){home();return} stats(); return }
+    report(r);
+  });
+}
+
 renderSubjs(); renderHist();
 // 測試用：#demo-q 顯示作答畫面；#demo 模擬作答直接出報告
-if(location.hash.startsWith('#demo')){
+if(location.hash==='#demo-stats'){
+  const NM='陳林黃張李王吳劉蔡楊許鄭謝郭洪曾周賴',GN='宇安承恩柏翔品妤子晴睿芯彥廷沛';
+  const CL=['百齡國小 六年五班','百齡國小 六年二班','士林國小 六年三班'];
+  ST_RECS=Array.from({length:24},(_,i)=>{const r={key:1700000000000+i,name:NM[i%NM.length]+GN[i%GN.length]+GN[(i*3+1)%GN.length],cls:CL[i%3],date:'2026/12/'+(5+i%10),res:{}};
+    const lv=.35+Math.random()*.6;['math','chi'].forEach(k=>{const q=draw(k);r.res[k]={q,a:q.map(qi=>{const p=POOL[k][qi];const hard=/應用|閱讀|分數的除法|雞兔/.test(p.know+p.cat)?.2:0;return Math.random()<lv-hard?p.ans:(p.ans+1+Math.floor(Math.random()*3))%4}),t:900}});return r});
+  stats();
+}else if(location.hash.startsWith('#demo')){
   $('in-name').value='王小明';$('in-cls').value='百齡國小 六年五班';$('btn-start').click();
   if(location.hash==='#demo-q'){$('btn-go').click();cur=+(new URLSearchParams(location.search).get('q')||0);renderQ()}
   else{S.subs.forEach(k=>{const R=S.res[k];R.a=R.q.map(qi=>Math.random()<0.65?POOL[k][qi].ans:(POOL[k][qi].ans+1)%4);R.t=900+Math.random()*600});
