@@ -213,7 +213,7 @@ function renderQuiz() {
       ${stem ? `<img class="qimg" src="img/${stem}.png" alt="題組說明">` : ""}
       <img class="qimg" src="${imgOf(state.set, n)}" alt="第 ${n} 題題目">
       <div class="opts" role="group" aria-label="選擇答案">
-        ${["A", "B", "C", "D"].map(o => `<button class="opt" data-o="${o}" aria-pressed="${state.answers[state.i] === o}">${o}</button>`).join("")}
+        ${(q.opts || ["A", "B", "C", "D"]).map(o => `<button class="opt" data-o="${o}" aria-pressed="${state.answers[state.i] === o}">${o}</button>`).join("")}
       </div>
       <div class="row">
         <button class="btn ghost" id="prev" ${state.i === 0 ? "disabled" : ""}>上一題</button>
@@ -399,7 +399,7 @@ function renderTeach() {
     <div class="card teach">
       <div class="teacher talking" id="t">${avatarHTML()}<span class="tname">${TEACHER.name}</span></div>
       <div class="board" aria-live="polite">
-        <div class="verdict">${ok ? `<span class="pill good">你選 ${mine}，答對了</span>` : `<span class="pill bad">你選 ${mine || "沒寫"}</span><span class="pill good">正確答案 ${q.ans}</span>`}</div>
+        <div class="verdict">${ok ? `<span class="pill good">你選 ${mine}，答對了</span>` : `<span class="pill bad">你選 ${mine || "沒寫"}</span><span class="pill good">正確答案 ${q.show || q.ans}</span>`}</div>
         ${AUDIO.includes(aid) ? `<audio controls preload="none" src="audio/${aid}.mp3"></audio>` : ""}
         ${shown.map((s, j) => `<div class="step ${j === state.step ? "writing" : ""}"><span class="n">${j + 1}.</span><span class="t">${s}</span></div>`).join("")}
         ${finished ? `<div class="key">${q.key}</div>` : ""}
@@ -414,7 +414,7 @@ function renderTeach() {
         </div>
       </div>
     </div>`;
-  const cur = (state.step === 0 ? (ok ? `你選${mine}，答對了。` : `你選${mine || "沒寫"}，正確答案是${q.ans}。`) : "") + q.steps[state.step] + (finished ? "。記住：" + q.key : "");
+  const cur = (state.step === 0 ? (q.say ? q.say : ok ? `你選${mine}，答對了。` : `你選${mine || "沒寫"}，正確答案是${q.ans}。`) : "") + q.steps[state.step] + (finished ? "。記住：" + q.key : "");
   const clip = `audio/${aid}_${state.step + 1}.mp3`;
   if (VOICE.on) playStep(clip, cur);
   else setTimeout(() => { const t = $("#t"); if (t) t.classList.remove("talking") }, 1200);

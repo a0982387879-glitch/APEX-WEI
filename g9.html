@@ -138,7 +138,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums }
 // ===== 老師設定：換成自己的名字；照片放 teacher.jpg；錄音放 audio/g8_01.mp3 這種檔名，並在 AUDIO 列出 =====
 const TEACHER = { name: "偉哥老師", photo: "teacher.jpg", card: "teacher_card.jpg" };
 // 這個網頁只放哪個年級的考卷（index_g9.html 由 make_g9.py 從這個檔產生，改這裡之後要重跑）
-const GRADE = "國三", SHOW = ["g9", "g9b", "g9c", "g9d", "g9e", "g9f", "g9g", "g9h", "g9i", "g9j", "g9k", "g9l", "g9m", "g9n", "g9o", "g9p", "g9q", "g9r", "g9s", "g9t"];
+const GRADE = "國三", SHOW = ["g9", "g9b", "g9c", "g9d", "g9e", "g9f", "g9g", "g9h", "g9i", "g9j", "g9k", "g9l", "g9m", "g9n", "g9o", "g9p", "g9q", "g9r", "g9s", "g9t", "g9u", "g9v", "g9w", "g9x"];
 for (const k of Object.keys(QUIZ)) if (!SHOW.includes(k)) delete QUIZ[k];
 const AUDIO = [];   // 例如 ["g8_01", "g9_12"]，有錄音的題目才會出現「聽老師講」
 
@@ -213,7 +213,7 @@ function renderQuiz() {
       ${stem ? `<img class="qimg" src="img/${stem}.png" alt="題組說明">` : ""}
       <img class="qimg" src="${imgOf(state.set, n)}" alt="第 ${n} 題題目">
       <div class="opts" role="group" aria-label="選擇答案">
-        ${["A", "B", "C", "D"].map(o => `<button class="opt" data-o="${o}" aria-pressed="${state.answers[state.i] === o}">${o}</button>`).join("")}
+        ${(q.opts || ["A", "B", "C", "D"]).map(o => `<button class="opt" data-o="${o}" aria-pressed="${state.answers[state.i] === o}">${o}</button>`).join("")}
       </div>
       <div class="row">
         <button class="btn ghost" id="prev" ${state.i === 0 ? "disabled" : ""}>上一題</button>
@@ -399,7 +399,7 @@ function renderTeach() {
     <div class="card teach">
       <div class="teacher talking" id="t">${avatarHTML()}<span class="tname">${TEACHER.name}</span></div>
       <div class="board" aria-live="polite">
-        <div class="verdict">${ok ? `<span class="pill good">你選 ${mine}，答對了</span>` : `<span class="pill bad">你選 ${mine || "沒寫"}</span><span class="pill good">正確答案 ${q.ans}</span>`}</div>
+        <div class="verdict">${ok ? `<span class="pill good">你選 ${mine}，答對了</span>` : `<span class="pill bad">你選 ${mine || "沒寫"}</span><span class="pill good">正確答案 ${q.show || q.ans}</span>`}</div>
         ${AUDIO.includes(aid) ? `<audio controls preload="none" src="audio/${aid}.mp3"></audio>` : ""}
         ${shown.map((s, j) => `<div class="step ${j === state.step ? "writing" : ""}"><span class="n">${j + 1}.</span><span class="t">${s}</span></div>`).join("")}
         ${finished ? `<div class="key">${q.key}</div>` : ""}
@@ -414,7 +414,7 @@ function renderTeach() {
         </div>
       </div>
     </div>`;
-  const cur = (state.step === 0 ? (ok ? `你選${mine}，答對了。` : `你選${mine || "沒寫"}，正確答案是${q.ans}。`) : "") + q.steps[state.step] + (finished ? "。記住：" + q.key : "");
+  const cur = (state.step === 0 ? (q.say ? q.say : ok ? `你選${mine}，答對了。` : `你選${mine || "沒寫"}，正確答案是${q.ans}。`) : "") + q.steps[state.step] + (finished ? "。記住：" + q.key : "");
   const clip = `audio/${aid}_${state.step + 1}.mp3`;
   if (VOICE.on) playStep(clip, cur);
   else setTimeout(() => { const t = $("#t"); if (t) t.classList.remove("talking") }, 1200);
